@@ -33,6 +33,7 @@ jobs:
             "${GITHUB_REF_NAME}" \
             "$(git rev-parse --short HEAD)" \
             "$(date -u +%Y-%m-%d)" > backend/version.json
+          echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
           cat backend/version.json
 
       - name: Set up QEMU
@@ -79,10 +80,13 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
+      - name: Compute short sha
+        run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
       - name: Scan published image (report only)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/${{ github.repository }}:sha-$(echo ${GITHUB_SHA} | cut -c1-7)
+          image-ref: ghcr.io/${{ github.repository }}:sha-${{ env.SHORT_SHA }}
           format: table
           severity: CRITICAL,HIGH
           ignore-unfixed: true
