@@ -1,18 +1,51 @@
 version: 2
+# Every ecosystem opens grouped PRs against master. Branch protection means these
+# arrive as PRs and must pass the CI + image-build checks before they can merge.
 updates:
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "daily"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "docker"]
+    commit-message:
+      prefix: "docker"
+    groups:
+      docker-images:
+        patterns: ["*"]
+
   - package-ecosystem: "github-actions"
     directory: "/.github/workflows"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "github-actions"]
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
+
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "daily"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "npm"]
+    commit-message:
+      prefix: "npm"
+    groups:
+      frontend:
+        patterns: ["*"]
+
   - package-ecosystem: "npm"
     directory: "/backend/"
     schedule:
       interval: "daily"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "npm"]
+    commit-message:
+      prefix: "npm-backend"
+    groups:
+      backend:
+        patterns: ["*"]
